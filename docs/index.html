@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contacts for Android</title>
+<meta name="description" content="An iPhone-style Contacts app for Android: My Card, an A–Z index you can slide along, big contact cards, and calls and texts that go straight to Phone and Messages.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#000;--bg2:#0d0d0f;--card:#1c1c1e;--label:#fff;--secondary:#8d8d93;
+  --sep:rgba(84,84,88,.6);--accent:#fff;--glass:rgba(42,42,45,.88);--glass-border:rgba(255,255,255,.15);
+  --radius:22px;--blue:#0a84ff;
+}
+@media (prefers-color-scheme: light){
+  :root{--bg:#fff;--bg2:#f2f2f7;--card:#fff;--label:#000;--secondary:#8a8a8e;
+    --sep:rgba(60,60,67,.3);--accent:#000;--glass:rgba(255,255,255,.92);--glass-border:rgba(0,0,0,.08)}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--label);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+nav{position:sticky;top:0;z-index:10;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:.5px solid var(--sep)}
+nav .wrap{display:flex;align-items:center;gap:12px;height:56px}
+nav .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;color:var(--label)}
+nav .brand img{width:28px;height:28px;border-radius:7px}
+nav .links{margin-left:auto;display:flex;gap:22px;font-size:15px}
+nav .links a{color:var(--secondary)}
+nav .links a:hover{color:var(--label)}
+.hero{text-align:center;padding:84px 0 40px}
+.hero .icon{width:112px;height:112px;border-radius:26px;box-shadow:0 20px 60px rgba(10,132,255,.35)}
+.hero h1{font-size:clamp(44px,8vw,80px);font-weight:700;letter-spacing:-.03em;margin-top:26px;line-height:1.05}
+.hero p{font-size:clamp(18px,2.4vw,22px);color:var(--secondary);max-width:660px;margin:16px auto 0}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:50px;padding:0 26px;border-radius:999px;font-size:17px;font-weight:600}
+.btn.primary{background:linear-gradient(120deg,#64d2ff,#0a84ff 55%,#5e5ce6);color:#fff}
+.btn.glass{background:var(--glass);color:var(--label);border:.5px solid var(--glass-border)}
+.btn:hover{filter:brightness(1.08)}
+.meta{margin-top:14px;font-size:13px;color:var(--secondary)}
+
+.phones{display:flex;justify-content:center;gap:28px;padding:40px 0 30px;overflow-x:auto;scrollbar-width:none}
+.phones::-webkit-scrollbar{display:none}
+.phone{flex:0 0 auto;width:250px;height:520px;border-radius:44px;background:#000;border:10px solid #1d1d20;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px #3a3a3e;position:relative;overflow:hidden;color:#fff}
+.phone.mid{transform:translateY(-24px)}
+.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:78px;height:22px;border-radius:12px;background:#000;z-index:5}
+.av{border-radius:50%;background:linear-gradient(#a5abb8,#858994);display:grid;place-items:center;font-weight:600;flex:0 0 auto;background-size:cover;background-position:center}
+/* list */
+.top{display:flex;justify-content:space-between;align-items:center;padding:38px 12px 0}
+.gc{width:28px;height:28px;border-radius:50%;background:rgba(42,42,45,.92);border:.5px solid rgba(255,255,255,.15);display:grid;place-items:center;font-size:15px}
+.title{font-size:24px;font-weight:700;letter-spacing:-.02em;padding:6px 14px 4px}
+.search{margin:4px 12px 6px;height:26px;border-radius:9px;background:#1c1c1e;color:#8d8d93;font-size:10px;display:flex;align-items:center;padding:0 9px;gap:5px}
+.me{display:flex;align-items:center;gap:9px;padding:6px 14px 8px;border-bottom:.5px solid rgba(84,84,88,.6)}
+.me b{font-size:12px;display:block}.me span{font-size:9px;color:#8d8d93}
+.sec{font-size:10px;font-weight:600;color:#8d8d93;padding:6px 14px 2px}
+.crow{font-size:11.5px;padding:7px 14px;border-bottom:.5px solid rgba(84,84,88,.6);margin-right:16px}
+.crow b{font-weight:600}
+.az{position:absolute;right:3px;top:120px;display:flex;flex-direction:column;align-items:center;font-size:7.5px;font-weight:600;color:var(--blue);line-height:1.32}
+.bubble{position:absolute;right:30px;top:218px;width:44px;height:44px;border-radius:50%;background:rgba(44,44,46,.96);display:grid;place-items:center;font-size:22px;font-weight:600}
+/* card */
+.cardtop{padding:40px 0 10px;text-align:center;background:linear-gradient(#3a3d45,#000)}
+.cardtop .av{width:86px;height:86px;margin:0 auto;font-size:30px}
+.cardtop h4{font-size:20px;margin-top:8px;letter-spacing:-.01em}
+.qa{display:flex;gap:7px;justify-content:center;margin-top:10px;padding:0 12px}
+.qa div{flex:1;background:rgba(255,255,255,.12);border-radius:10px;padding:7px 0 5px;font-size:8.5px;text-align:center}
+.qa div i{display:block;font-style:normal;font-size:14px;margin-bottom:1px}
+.group{margin:10px 12px 0;background:#1c1c1e;border-radius:11px}
+.group div{padding:7px 11px;border-bottom:.5px solid rgba(84,84,88,.6);font-size:11px}
+.group div:last-child{border-bottom:0}
+.group small{display:block;font-size:8.5px;color:#8d8d93}
+.group .blue{color:var(--blue)}
+.group .red{color:#ff453a}
+/* edit */
+.edtop{display:flex;justify-content:space-between;align-items:center;padding:38px 12px 4px;font-size:11px}
+.pill{padding:5px 11px;border-radius:999px;background:rgba(42,42,45,.92);border:.5px solid rgba(255,255,255,.15)}
+.pill.blue{background:var(--blue);border:0}
+.addphoto{text-align:center;margin:8px 0}
+.addphoto .av{width:70px;height:70px;margin:0 auto;font-size:28px}
+.addphoto span{display:block;font-size:9.5px;color:var(--blue);margin-top:5px}
+.field{color:#8d8d93}
+.plus{display:flex;align-items:center;gap:7px}
+.plus i{width:14px;height:14px;border-radius:50%;background:#30d158;color:#fff;font-style:normal;display:grid;place-items:center;font-size:11px;line-height:1}
+
+section{padding:70px 0}
+.eyebrow{background:linear-gradient(90deg,#64d2ff,#0a84ff,#5e5ce6);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600;font-size:15px;text-align:center}
+h2{font-size:clamp(32px,5vw,48px);font-weight:700;letter-spacing:-.025em;text-align:center;line-height:1.1;margin-top:6px}
+.lead{color:var(--secondary);font-size:19px;text-align:center;max-width:640px;margin:14px auto 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:44px}
+.fcard{background:var(--bg2);border-radius:var(--radius);padding:26px}
+.fcard h3{font-size:21px;letter-spacing:-.01em}
+.fcard p{color:var(--secondary);margin-top:6px;font-size:16px}
+.fcard ul{margin-top:10px;padding-left:18px;color:var(--secondary);font-size:15px}
+.fcard li{margin:3px 0}
+.privacy{background:var(--bg2);border-radius:28px;padding:48px 28px;text-align:center}
+.pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:26px}
+.tag{background:var(--card);border-radius:999px;padding:10px 18px;font-size:15px;font-weight:500}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:40px}
+.step{background:var(--bg2);border-radius:var(--radius);padding:24px}
+.step .n{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#64d2ff,#0a84ff,#5e5ce6);color:#fff;display:grid;place-items:center;font-weight:700;margin-bottom:14px}
+.step h3{font-size:18px}
+.step p{color:var(--secondary);font-size:15px;margin-top:4px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em;background:var(--card);padding:2px 6px;border-radius:6px}
+.author{display:flex;align-items:center;gap:22px;background:var(--bg2);border-radius:28px;padding:30px;max-width:720px;margin:36px auto 0}
+.author img{width:92px;height:92px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--blue)}
+.author h3{font-size:24px;letter-spacing:-.01em}
+.author .role{color:var(--secondary);font-size:15px;margin-top:2px}
+.author p{color:var(--secondary);font-size:15px;margin-top:10px}
+.author .links2{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.author .links2 a{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:999px;background:var(--card);color:var(--label);font-size:14px;font-weight:600;border:.5px solid var(--glass-border)}
+footer{border-top:.5px solid var(--sep);padding:30px 0 50px;color:var(--secondary);font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
+@media (max-width:640px){
+  nav .links{gap:16px;font-size:14px}
+  nav .links .hide-sm{display:none}
+  .phones{justify-content:flex-start;padding-left:20px;padding-right:20px}
+  .phone.mid{transform:none}
+  section{padding:54px 0}
+  .author{flex-direction:column;text-align:center}.author .links2{justify-content:center}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#"><img src="icon.svg" alt="">Contacts</a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a class="hide-sm" href="#family">With Phone</a>
+      <a class="hide-sm" href="#author">Author</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/shatheitguy/contacts-android">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <img class="icon" src="icon.svg" alt="Contacts app icon">
+  <h1>Contacts.<br>Now on Android.</h1>
+  <p>Everyone you know in the calm, familiar layout of the iPhone Contacts app. Slide along the alphabet, open a card, and call or text in one tap: calls go to Phone, texts to Messages.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/shatheitguy/contacts-android/releases/latest">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg>
+      Download APK
+    </a>
+    <a class="btn glass" href="https://github.com/shatheitguy/contacts-android">View source</a>
+  </div>
+  <div class="meta">Free · Android 10 or newer · Uses your phone's own contacts · Works with any phone and texting app</div>
+</header>
+
+<div class="phones" aria-hidden="true">
+  <!-- list with A–Z -->
+  <div class="phone">
+    <div class="island"></div>
+    <div class="top"><span class="gc">⋯</span><span class="gc">+</span></div>
+    <div class="title">Contacts</div>
+    <div class="search">⌕ Search</div>
+    <div class="me"><span class="av" style="width:34px;height:34px;font-size:12px;background-image:url(https://github.com/shatheitguy.png)"></span><div><b>Sharqan Ahamed</b><span>My Card</span></div></div>
+    <div class="sec">A</div>
+    <div class="crow"><b>Alex</b> Kim</div>
+    <div class="crow"><b>Amira</b> Haddad</div>
+    <div class="sec">B</div>
+    <div class="crow"><b>Ben</b> Carter</div>
+    <div class="sec">J</div>
+    <div class="crow"><b>Jo</b> Patel</div>
+    <div class="crow"><b>Julia</b> Novak</div>
+    <div class="az"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span style="color:#fff">J</span><span>K</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span><span>#</span></div>
+    <div class="bubble">J</div>
+  </div>
+
+  <!-- contact card -->
+  <div class="phone mid">
+    <div class="island"></div>
+    <div class="cardtop">
+      <div class="av" style="background-image:url(https://picsum.photos/seed/contacts-mia/200/200),linear-gradient(#a5abb8,#858994)"></div>
+      <h4>Mia Kim</h4>
+      <div class="qa"><div><i>💬</i>message</div><div><i>📞</i>call</div><div><i>✉️</i>mail</div></div>
+    </div>
+    <div class="group"><div><small>mobile</small><span class="blue">+971 50 123 4567</span></div><div><small>home</small><span class="blue">+971 4 234 5678</span></div></div>
+    <div class="group"><div><small>email</small><span class="blue">mia@example.com</span></div></div>
+    <div class="group"><div><small>birthday</small>14 March</div></div>
+    <div class="group"><div class="blue">Send Message</div><div class="blue">Share Contact</div><div class="blue">Add to Favorites</div></div>
+    <div class="group"><div class="red">Block this Caller</div></div>
+  </div>
+
+  <!-- edit -->
+  <div class="phone">
+    <div class="island"></div>
+    <div class="edtop"><span class="pill">Cancel</span><b>New Contact</b><span class="pill blue">Done</span></div>
+    <div class="addphoto"><div class="av">LM</div><span>Add Photo</span></div>
+    <div class="group"><div>Leo</div><div>Martin</div><div class="field">Company</div></div>
+    <div class="group"><div><small>mobile</small>+971 55 987 6543</div><div class="plus"><i>+</i>add phone</div></div>
+    <div class="group"><div class="plus"><i>+</i>add email</div></div>
+    <div class="group"><div class="plus"><i>+</i>add address</div></div>
+    <div class="group"><div class="plus"><i>+</i>add birthday</div></div>
+    <div class="group"><div><small>save to</small>Google · leo@example.com</div></div>
+  </div>
+</div>
+
+<section id="features" class="wrap">
+  <div class="eyebrow">Features</div>
+  <h2>Everyone you know, one tap away.</h2>
+  <p class="lead">Designed to feel instantly familiar, built natively for Android.</p>
+  <div class="cards">
+    <div class="fcard">
+      <h3>Your contacts</h3>
+      <p>One list, the way you expect it.</p>
+      <ul><li>My Card at the top</li><li>The whole alphabet down the side: touch or slide to jump, with a big letter beside your finger</li><li>Search by name or number</li><li>All contacts, or just one account</li><li>Select several to share or delete them together</li></ul>
+    </div>
+    <div class="fcard">
+      <h3>Contact cards</h3>
+      <p>Big photo, big buttons.</p>
+      <ul><li>Call, message and mail at the top</li><li>Every number, email, address and birthday; long-press to copy</li><li>Add to Favorites, Share Contact, Block this Caller</li></ul>
+    </div>
+    <div class="fcard">
+      <h3>Editing</h3>
+      <p>Add the details that matter.</p>
+      <ul><li>Numbers, emails and addresses with labels: mobile, home, work…</li><li>Birthday and company</li><li>Choose the account a new contact is saved to</li><li>"Add to contacts" from other apps opens here</li></ul>
+    </div>
+    <div class="fcard">
+      <h3>And the rest</h3>
+      <p>The little things.</p>
+      <ul><li>App Lock with your fingerprint, face or PIN</li><li>Nextcloud contacts through DAVx5</li><li>Light and dark, in your phone's accent colour</li><li>Updates built in</li></ul>
+    </div>
+  </div>
+</section>
+
+<section id="family" class="wrap">
+  <div class="privacy">
+    <div class="eyebrow">Works with Phone and Messages</div>
+    <h2>Tap call. Phone takes it from there.</h2>
+    <p class="lead">Calls go to your default phone app and texts open the conversation in Messages. Contacts uses your phone's own address book, so a change here shows in Phone, Messages and every other app straight away.</p>
+    <div class="cta">
+      <a class="btn glass" href="https://shatheitguy.github.io/phone-android/">Phone</a>
+      <a class="btn glass" href="https://github.com/shatheitguy/messages-android">Messages</a>
+      <a class="btn glass" href="https://shatheitguy.github.io/photos-android/">Photos</a>
+      <a class="btn glass" href="https://shatheitguy.github.io/files-android/">Files</a>
+      <a class="btn glass" href="https://shatheitguy.github.io/dotland-android/">Dot Land</a>
+    </div>
+    <div class="pills"><span class="tag">No accounts</span><span class="tag">No ads</span><span class="tag">No tracking</span><span class="tag">Stays on your phone</span></div>
+  </div>
+</section>
+
+<section id="install" class="wrap">
+  <div class="eyebrow">Install</div>
+  <h2>Up and running in a minute.</h2>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h3>Download</h3><p>Get <code>Contacts.apk</code> from the <a href="https://github.com/shatheitguy/contacts-android/releases/latest">latest release</a>.</p></div>
+    <div class="step"><div class="n">2</div><h3>Install</h3><p>Open the file on your phone. If Android asks, allow installing from this source.</p></div>
+    <div class="step"><div class="n">3</div><h3>Open Contacts</h3><p>Allow access to your contacts. Your list is there straight away.</p></div>
+  </div>
+</section>
+
+<section id="author" class="wrap">
+  <div class="eyebrow">Made by</div>
+  <h2>Hi, I'm Sharqan.</h2>
+  <div class="author">
+    <img src="https://github.com/shatheitguy.png" alt="Sharqan Ahamed">
+    <div>
+      <h3>Sharqan Ahamed</h3>
+      <div class="role">Designer &amp; developer of Contacts, Phone, Messages, Files, Photos and Dot Land</div>
+      <p>I build Android apps that feel as calm and polished as the ones on iPhone, with no ads, no tracking, and everything staying on your phone.</p>
+      <div class="links2">
+        <a href="https://github.com/shatheitguy"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>@shatheitguy</a>
+        <a href="https://shatheitguy.github.io/phone-android/">See Phone</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Contacts for Android · Made by <a href="https://github.com/shatheitguy" style="color:var(--label)">Sharqan Ahamed</a> · Built with Kotlin and Jetpack Compose</span>
+    <span>Independent project, not affiliated with Apple or Google. Photos in the previews are free stock images from Picsum.</span>
+  </div>
+</footer>
+</body>
+</html>

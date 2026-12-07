@@ -7,6 +7,8 @@
     <uses-permission android:name="android.permission.WRITE_CONTACTS" />
     <!-- One-tap calls: they go to your Phone app, which handles the call. -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- The soft tick when you slide along the alphabet. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Recent calls with a person, on their card (optional). -->
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <!-- Which SIMs you have, to pick a line on dual-SIM phones. -->

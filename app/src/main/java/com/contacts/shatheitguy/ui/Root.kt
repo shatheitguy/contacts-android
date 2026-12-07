@@ -133,6 +133,8 @@ val RuntimePermissions: Array<String> = buildList {
     add(Manifest.permission.WRITE_CONTACTS)
     // Calls go through your Phone app; this only lets Contacts start them with one tap.
     add(Manifest.permission.CALL_PHONE)
+    // Recent calls with a person, on their card (the same card as in Phone).
+    add(Manifest.permission.READ_CALL_LOG)
     if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
 }.toTypedArray()
 
@@ -155,7 +157,7 @@ fun SetupGate(resumeTick: Int, onReady: () -> Unit, content: @Composable () -> U
     when {
         missing.isNotEmpty() && !asked -> Welcome(
             title = "Welcome to Contacts",
-            text = "Contacts needs access to your contacts to show and edit them, and to start calls in your Phone app with one tap. Nothing leaves your phone.",
+            text = "Contacts needs access to your contacts to show and edit them, your recent calls to show them on each card, and to start calls in your Phone app with one tap. Nothing leaves your phone.",
             button = "Continue",
         ) { perms.launch(missing.toTypedArray()) }
         else -> content()

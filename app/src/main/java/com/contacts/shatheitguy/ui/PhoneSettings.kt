@@ -56,7 +56,7 @@ fun PhoneSettingsScreen(back: () -> Unit) {
             }
         }
         item { NextcloudSettings(tick) }
-        item { SettingsGroup(header = "Appearance") { AppearanceRow(prefs) } }
+        item { SettingsGroup(header = "Appearance", footer = "Rotate Screen lets Contacts turn sideways with your phone. Off, it stays upright.") { AppearanceRow(prefs); RotateToggle(prefs) } }
         item { AppLockSettings("Contacts") }
         commonSettings("Contacts", prefs)
         item {
